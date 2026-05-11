@@ -1,0 +1,22 @@
+{
+  "name": "playwright-automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:tc9": "playwright test tests/products_test/tc9_search_product.spec.ts --project=chromium",
+    "test:tc12": "playwright test tests/products_test/tc12_add_products_to_cart.spec.ts --project=chromium-auth",
+    "allure:report": "allure generate allure-results --output allure-report --open"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.2",
+    "allure-playwright": "^3.7.2",
+    "dotenv": "^17.4.2"
+  }
+}
