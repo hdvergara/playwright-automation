@@ -23,8 +23,11 @@ export class HomePage {
 
   async clickEnProducts(): Promise<void> {
     await this.productsNavLink.click();
-    if (!this.page.url().includes('/products')) {
-      await this.page.goto('/products');
+    try {
+      await this.page.waitForURL(/\/products/, { timeout: 15_000 });
+    } catch {
+      await gotoApp(this.page, '/products');
+      return;
     }
     await waitForVerificationToFinish(this.page);
   }
