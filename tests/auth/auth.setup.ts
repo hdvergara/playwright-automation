@@ -1,11 +1,12 @@
 import { test as setup } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { LoginPage } from '../../pages/LoginPage';
+import { getLoginCredentials } from '../config/env';
 
 const SESSION_FILE = path.join('playwright', '.auth', 'session.json');
 const SESSION_MAX_AGE_HOURS = 24;
-const EMAIL = process.env.LOGIN_EMAIL ?? 'auto_test_user@yopmail.com';
-const PASSWORD = process.env.LOGIN_PASSWORD ?? 'Testing12345*';
+const { email: EMAIL, password: PASSWORD } = getLoginCredentials();
 
 setup('autenticar y guardar sesion', async ({ page }) => {
   fs.mkdirSync(path.dirname(SESSION_FILE), { recursive: true });
@@ -15,11 +16,12 @@ setup('autenticar y guardar sesion', async ({ page }) => {
     if (ageHours < SESSION_MAX_AGE_HOURS) return;
   }
 
-  await page.goto('/login');
-  await page.locator('input[data-qa="login-email"]').fill(EMAIL);
-  await page.locator('input[data-qa="login-password"]').fill(PASSWORD);
-  await page.locator('button[data-qa="login-button"]').click();
-  await page.locator('a[href="/logout"]').waitFor({ timeout: 10000 });
+  const loginPage = new LoginPage(page);
+  await loginPage.navegarALogin();
+  await loginPage.ingresarEmail(EMAIL);
+  await loginPage.ingresarPassword(PASSWORD);
+  await loginPage.clickBotonLogin();
+  await loginPage.verificarLoginExitoso();
 
   await page.context().storageState({ path: SESSION_FILE });
 });

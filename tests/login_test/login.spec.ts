@@ -1,9 +1,9 @@
-import { test, expect } from '../fixtures/base';
+import { test } from '../fixtures/base';
 import { epic, feature, story, severity } from 'allure-js-commons';
 import { LoginPage } from '../../pages/LoginPage';
+import { getLoginCredentials } from '../config/env';
 
-const VALID_EMAIL = process.env.LOGIN_EMAIL ?? 'auto_test_user@yopmail.com';
-const VALID_PASSWORD = process.env.LOGIN_PASSWORD ?? 'Testing12345*';
+const { email: VALID_EMAIL, password: VALID_PASSWORD } = getLoginCredentials();
 
 test.describe('Login — Automation Exercise', () => {
   let loginPage: LoginPage;
@@ -12,7 +12,7 @@ test.describe('Login — Automation Exercise', () => {
     loginPage = new LoginPage(page);
   });
 
-  test('Login exitoso con credenciales válidas', async ({ page }) => {
+  test('Login exitoso con credenciales válidas', async () => {
     await epic('Autenticación');
     await feature('Login');
     await story('El usuario puede iniciar sesión con credenciales correctas');
@@ -22,10 +22,10 @@ test.describe('Login — Automation Exercise', () => {
     await loginPage.ingresarEmail(VALID_EMAIL);
     await loginPage.ingresarPassword(VALID_PASSWORD);
     await loginPage.clickBotonLogin();
-    expect(await loginPage.verificarLoginExitoso()).toBeTruthy();
+    await loginPage.verificarLoginExitoso();
   });
 
-  test('Login fallido con credenciales inválidas', async ({ page }) => {
+  test('Login fallido con credenciales inválidas', async () => {
     await epic('Autenticación');
     await feature('Login');
     await story('El usuario ve un error al ingresar credenciales incorrectas');
@@ -35,7 +35,7 @@ test.describe('Login — Automation Exercise', () => {
     await loginPage.ingresarEmail('usuario_invalido@test.com');
     await loginPage.ingresarPassword('ContraseñaWrong999');
     await loginPage.clickBotonLogin();
-    expect(await loginPage.verificarMensajeErrorVisible()).toBeTruthy();
+    await loginPage.verificarMensajeErrorVisible();
   });
 
 });

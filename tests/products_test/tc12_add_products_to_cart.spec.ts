@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/base';
+import { test } from '../fixtures/base';
 import { epic, feature, story, severity } from 'allure-js-commons';
 import { HomePage } from '../../pages/HomePage';
 import { ProductsPage } from '../../pages/ProductsPage';
@@ -22,17 +22,17 @@ test.describe('TC12 — Add Products in Cart and Purchase', () => {
     await cartPage.limpiarCarrito();
   });
 
-  test('Agregar dos productos al carrito, proceder al checkout y confirmar la compra', async ({ page }) => {
+  test('Agregar dos productos al carrito, proceder al checkout y confirmar la compra', async () => {
     await epic('Productos');
     await feature('Carrito de Compras');
     await story('El usuario puede agregar productos al carrito, verificarlos y completar la compra');
     await severity('critical');
 
     await homePage.navegarAlHome();
-    expect(await homePage.verificarHomePaginaVisible()).toBeTruthy();
+    await homePage.verificarHomePaginaVisible();
 
     await homePage.clickEnProducts();
-    expect(await productsPage.verificarPaginaAllProductsVisible()).toBeTruthy();
+    await productsPage.verificarPaginaAllProductsVisible();
 
     await productsPage.hoverYAgregarAlCarrito(0);
     await productsPage.clickContinuarComprando();
@@ -40,14 +40,14 @@ test.describe('TC12 — Add Products in Cart and Purchase', () => {
     await productsPage.hoverYAgregarAlCarrito(1);
     await productsPage.clickVerCarrito();
 
-    expect(await cartPage.verificarCantidadDeProductosEnCarrito(2)).toBeTruthy();
-    expect(await cartPage.verificarPreciosVisibles()).toBeTruthy();
-    expect(await cartPage.verificarCantidadesEnUno()).toBeTruthy();
-    expect(await cartPage.verificarTotalesVisibles()).toBeTruthy();
+    await cartPage.verificarCantidadDeProductosEnCarrito(2);
+    await cartPage.verificarPreciosVisibles();
+    await cartPage.verificarCantidadesEnUno();
+    await cartPage.verificarTotalesVisibles();
 
     await cartPage.clickProcederAlCheckout();
-    expect(await checkoutPage.verificarDireccionEntregaVisible()).toBeTruthy();
-    expect(await checkoutPage.verificarDireccionFacturacionVisible()).toBeTruthy();
+    await checkoutPage.verificarDireccionEntregaVisible();
+    await checkoutPage.verificarDireccionFacturacionVisible();
 
     await checkoutPage.ingresarComentarioPedido('Pedido de prueba automatizado');
     await checkoutPage.clickRealizarPedido();
@@ -59,7 +59,7 @@ test.describe('TC12 — Add Products in Cart and Purchase', () => {
     await paymentPage.ingresarAnioExpiracion('2027');
     await paymentPage.clickPagarYConfirmar();
 
-    expect(await paymentPage.verificarOrdenConfirmada()).toBeTruthy();
+    await paymentPage.verificarOrdenConfirmada();
   });
 
 });

@@ -20,6 +20,7 @@
 - [Configuración](#configuración)
 - [Ejecutar Tests](#ejecutar-tests)
 - [Reportes Allure](#reportes-allure)
+- [CI — GitHub Actions](#ci--github-actions)
 - [Arquitectura](#arquitectura)
 - [Test Cases](#test-cases)
 - [Autenticación y Sesión](#autenticación-y-sesión)
@@ -31,9 +32,10 @@
 - **Page Object Model** — Separación clara entre lógica de UI y lógica de tests
 - **Autenticación con sesión persistente** — Login único guardado en `session.json`, válido por 24h
 - **Reportes Allure** — Screenshots automáticos en éxito, screenshot + video en fallo
-- **Variables de entorno** — URL y credenciales externalizadas en `.env`
+- **Variables de entorno** — URL y credenciales en `.env`; login y setup fallan si faltan las credenciales
 - **Proyectos separados** — Tests con y sin autenticación corren en proyectos independientes
 - **Fixture base** — Adjunta evidencia visual automáticamente al reporte sin código extra en los specs
+- **CI** — GitHub Actions falla si un test falla; Allure se publica como artifact y, en `main`, en GitHub Pages
 
 ---
 
@@ -52,7 +54,9 @@ playwright-automation/
 │
 ├── tests/
 │   ├── auth/
-│   │   └── auth.setup.ts           # Login único → genera session.json
+│   │   └── auth.setup.ts           # Login vía LoginPage → genera session.json
+│   ├── config/
+│   │   └── env.ts                  # LOGIN_EMAIL / LOGIN_PASSWORD obligatorios
 │   ├── fixtures/
 │   │   └── base.ts                 # Fixture base: screenshot/video automático
 │   ├── login_test/
@@ -63,6 +67,9 @@ playwright-automation/
 │
 ├── playwright/.auth/
 │   └── session.json                # Sesión guardada (generado, en .gitignore)
+│
+├── .github/workflows/
+│   └── playwright.yml              # CI: tests + Allure + GitHub Pages
 │
 ├── allure-results/                 # Resultados raw de Allure (generado)
 ├── allure-report/                  # Reporte HTML de Allure (generado)
@@ -78,8 +85,9 @@ playwright-automation/
 ## Requisitos Previos
 
 - [Node.js](https://nodejs.org/) v18 o superior
-- [npm](https://www.npmjs.com/) v9 o superior
-- [Allure CLI](https://allurereport.org/docs/) (para generar reportes)
+- [npm](https://npmjs.com/) v9 o superior
+
+Allure CLI se instala con las dependencias del proyecto (`allure-commandline`). No hace falta una instalación global.
 
 ---
 
@@ -114,6 +122,10 @@ BASE_URL=https://automationexercise.com
 LOGIN_EMAIL=tu_email@ejemplo.com
 LOGIN_PASSWORD=tu_contraseña_segura
 ```
+
+`LOGIN_EMAIL` y `LOGIN_PASSWORD` son **obligatorios** para el login y para el setup de sesión (TC12). No hay valores por defecto en el código. Si faltan, el test falla al arrancar.
+
+TC9 no usa credenciales si se ejecuta solo (`npm run test:tc9`).
 
 > **Nota:** Es necesario tener una cuenta registrada en [automationexercise.com](https://automationexercise.com/login) para los tests que requieren autenticación.
 
@@ -174,13 +186,35 @@ El reporte incluye automáticamente por cada test:
 
 ---
 
+## CI — GitHub Actions
+
+El workflow [`.github/workflows/playwright.yml`](.github/workflows/playwright.yml) corre en push y pull request a `main`/`master`.
+
+- Si un test falla, **el pipeline queda en rojo**
+- El reporte Allure se sube como artifact (también en PRs, aunque los tests fallen)
+- En push a `main`/`master` el reporte se publica en GitHub Pages
+
+### Secrets del repositorio
+
+| Variable | Obligatorio | Notas |
+|----------|-------------|--------|
+| `LOGIN_EMAIL` | Sí | Cuenta de prueba en Automation Exercise |
+| `LOGIN_PASSWORD` | Sí | |
+| `BASE_URL` | No | Por defecto `https://automationexercise.com` |
+
+En GitHub: **Settings → Secrets and variables → Actions**.
+
+Para Pages: **Settings → Pages → Source: GitHub Actions**.
+
+---
+
 ## Arquitectura
 
 ### Proyectos de Playwright
 
 | Proyecto | Tests que ejecuta | Autenticación |
 |----------|------------------|---------------|
-| `setup` | `auth.setup.ts` | Genera `session.json` |
+| `setup` | `auth.setup.ts` | Genera `session.json` usando `LoginPage` |
 | `chromium` | Login tests + TC9 | No requerida |
 | `chromium-auth` | TC12 | Depende de `setup` |
 
@@ -196,10 +230,10 @@ El reporte incluye automáticamente por cada test:
 
 ### Fixture base (`tests/fixtures/base.ts`)
 
-Todos los specs importan `test` desde el fixture base en lugar de `@playwright/test`. Esto añade automáticamente la captura de evidencia sin ningún código extra en los specs:
+Los specs importan `test` desde el fixture base en lugar de `@playwright/test`. Las aserciones viven en los page objects (`expect` de Playwright). El fixture adjunta evidencia visual sin código extra en los specs:
 
 ```typescript
-import { test, expect } from '../fixtures/base';
+import { test } from '../fixtures/base';
 ```
 
 ---
@@ -235,11 +269,11 @@ Home → Products → Hover producto 1 → Add to Cart → Continue Shopping
 
 ## Autenticación y Sesión
 
-La sesión se almacena en `playwright/.auth/session.json` y es reutilizada automáticamente durante 24 horas. Después de ese tiempo, `auth.setup.ts` realiza un nuevo login y regenera el archivo.
+La sesión se almacena en `playwright/.auth/session.json` y es reutilizada automáticamente durante 24 horas. Después de ese tiempo, `auth.setup.ts` hace login con `LoginPage` y regenera el archivo.
 
 ```bash
 # Forzar un nuevo login eliminando la sesión guardada
 Remove-Item playwright/.auth/session.json
 ```
 
-El archivo `session.json` está incluido en `.gitignore` para proteger las credenciales.
+El archivo `session.json` está en `.gitignore`.
