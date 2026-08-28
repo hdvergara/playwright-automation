@@ -1,4 +1,5 @@
 import { Locator, Page, expect } from '@playwright/test';
+import { gotoApp } from '../tests/helpers/site';
 
 export class LoginPage {
   private page: Page;
@@ -18,8 +19,8 @@ export class LoginPage {
   }
 
   async navegarALogin(): Promise<void> {
-    await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
-    await expect(this.emailInput).toBeVisible({ timeout: 10000 });
+    await gotoApp(this.page, '/login');
+    await expect(this.emailInput).toBeVisible({ timeout: 15000 });
   }
 
   async ingresarEmail(email: string): Promise<void> {

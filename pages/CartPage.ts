@@ -1,4 +1,5 @@
 import { Locator, Page, expect } from '@playwright/test';
+import { gotoApp } from '../tests/helpers/site';
 
 export class CartPage {
   private page: Page;
@@ -23,7 +24,7 @@ export class CartPage {
 
   /** Vacía el carrito persistido en la sesión para que TC12 parta de cero. */
   async limpiarCarrito(): Promise<void> {
-    await this.page.goto('/view_cart', { waitUntil: 'domcontentloaded' });
+    await gotoApp(this.page, '/view_cart');
     let count = await this.deleteItemBtns.count();
     while (count > 0) {
       await this.deleteItemBtns.first().click();

@@ -1,4 +1,5 @@
 import { Locator, Page, expect } from '@playwright/test';
+import { gotoApp, waitForVerificationToFinish } from '../tests/helpers/site';
 
 export class HomePage {
   private page: Page;
@@ -12,18 +13,19 @@ export class HomePage {
   }
 
   async navegarAlHome(): Promise<void> {
-    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(this.homeCarousel).toBeVisible({ timeout: 10000 });
+    await gotoApp(this.page, '/');
+    await expect(this.homeCarousel).toBeVisible({ timeout: 15000 });
   }
 
   async verificarHomePaginaVisible(): Promise<void> {
-    await expect(this.homeCarousel).toBeVisible({ timeout: 10000 });
+    await expect(this.homeCarousel).toBeVisible({ timeout: 15000 });
   }
 
   async clickEnProducts(): Promise<void> {
     await this.productsNavLink.click();
     if (!this.page.url().includes('/products')) {
-      await this.page.goto('/products', { waitUntil: 'domcontentloaded' });
+      await this.page.goto('/products');
     }
+    await waitForVerificationToFinish(this.page);
   }
 }
