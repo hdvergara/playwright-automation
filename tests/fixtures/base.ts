@@ -2,11 +2,13 @@ import { test as base, expect } from '@playwright/test';
 import { attachment } from 'allure-js-commons';
 import fs from 'fs';
 import path from 'path';
+import { blockAds } from '../helpers/ads';
 
 export { expect };
 
 export const test = base.extend({
   page: async ({ page }, use, testInfo) => {
+    await blockAds(page);
     await use(page);
 
     const passed = testInfo.status === testInfo.expectedStatus;

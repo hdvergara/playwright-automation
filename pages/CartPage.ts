@@ -23,7 +23,7 @@ export class CartPage {
 
   /** Vacía el carrito persistido en la sesión para que TC12 parta de cero. */
   async limpiarCarrito(): Promise<void> {
-    await this.page.goto('/view_cart');
+    await this.page.goto('/view_cart', { waitUntil: 'domcontentloaded' });
     let count = await this.deleteItemBtns.count();
     while (count > 0) {
       await this.deleteItemBtns.first().click();

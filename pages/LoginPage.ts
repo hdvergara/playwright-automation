@@ -18,7 +18,7 @@ export class LoginPage {
   }
 
   async navegarALogin(): Promise<void> {
-    await this.page.goto('/login');
+    await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
     await expect(this.emailInput).toBeVisible({ timeout: 10000 });
   }
 

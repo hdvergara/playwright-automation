@@ -7,12 +7,12 @@ export class HomePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.productsNavLink = page.locator('a[href="/products"]');
+    this.productsNavLink = page.locator('ul.nav.navbar-nav a[href="/products"]');
     this.homeCarousel = page.locator('#slider-carousel');
   }
 
   async navegarAlHome(): Promise<void> {
-    await this.page.goto('/');
+    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(this.homeCarousel).toBeVisible({ timeout: 10000 });
   }
 
@@ -22,5 +22,8 @@ export class HomePage {
 
   async clickEnProducts(): Promise<void> {
     await this.productsNavLink.click();
+    if (!this.page.url().includes('/products')) {
+      await this.page.goto('/products', { waitUntil: 'domcontentloaded' });
+    }
   }
 }

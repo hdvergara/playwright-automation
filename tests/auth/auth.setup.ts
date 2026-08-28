@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { LoginPage } from '../../pages/LoginPage';
 import { getLoginCredentials } from '../config/env';
+import { blockAds } from '../helpers/ads';
 
 const SESSION_FILE = path.join('playwright', '.auth', 'session.json');
 const SESSION_MAX_AGE_HOURS = 24;
@@ -17,6 +18,7 @@ setup('autenticar y guardar sesion', async ({ page }) => {
   }
 
   const loginPage = new LoginPage(page);
+  await blockAds(page);
   await loginPage.navegarALogin();
   await loginPage.ingresarEmail(EMAIL);
   await loginPage.ingresarPassword(PASSWORD);
